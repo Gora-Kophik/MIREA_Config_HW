@@ -36,7 +36,7 @@ class TestConfigConverter(unittest.TestCase):
         self.assertEqual(result, expected)
 
     def test_constants_evaluation(self) -> None:
-        """Проверяем объявление констант и их подстановку внутри массивов."""
+        """Проверка вычисления и объявления констант."""
         source = (
             'base <- 0x64\n'
             'copy_base <- .(base).\n'
@@ -59,7 +59,7 @@ class TestConfigConverter(unittest.TestCase):
         self.assertIn("flags = [", toml_text)
 
     def test_syntax_errors(self) -> None:
-        """Проверяем, что программа ловит ошибки синтаксиса и неизвестные имена."""
+        """Проверка выялвения синтаксических и сематических ошибок"""
         with self.assertRaises(ConfigParseError):
             parse_config("bad_num <- 123")
         with self.assertRaises(ConfigParseError):
