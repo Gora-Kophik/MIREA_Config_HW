@@ -4,7 +4,7 @@ from typing import Any
 from lark import Lark, Transformer, UnexpectedInput
 from lark.exceptions import VisitError
 
-# Описываем правила нашего учебного языка для библиотеки Lark
+"""Описываем правила нашего учебного языка для библиотеки Lark"""
 GRAMMAR = r"""
     start: statement*
 
@@ -62,7 +62,7 @@ class ConfigTransformer(Transformer):
         return self.constants[name]
 
     def const_decl(self, items: list[Any]) -> tuple[str, Any]:
-        """Запоминает новую константу в словарь и возвращает пару ключ-значение."""
+        """Сохраняет константу и возвращает пару (имя,значение)."""
         name = str(items[0])
         val = items[1]
         self.constants[name] = val
@@ -78,21 +78,21 @@ class ConfigTransformer(Transformer):
 
 def parse_config(source_text: str) -> dict[str, Any]:
     """Главная функция разбора: принимает текст, возвращает словарь данных."""
-    # Настраиваем парсер по нашей грамматике
+    """Настраиваем парсер по нашей грамматике"""
     parser = Lark(GRAMMAR, parser="lalr")
     transformer = ConfigTransformer()
     try:
-        # Проверяем синтаксис и строим дерево, затем превращаем его в словарь
+        """Проверяем синтаксис и строим дерево, затем превращаем его в словарь"""
         tree = parser.parse(source_text)
         return transformer.transform(tree)
     except UnexpectedInput as error:
-        # Если в тексте опечатка или неверный символ, сообщаем точную строку
+        """Если в тексте опечатка или неверный символ, сообщаем точную строку"""
         raise ConfigParseError(
             f"Синтаксическая ошибка в строке {error.line}, "
             f"столбце {error.column}"
         ) from error
     except VisitError as error:
-        # Если ошибка возникла при подстановке несуществующей константы
+        """Если ошибка возникла при подстановке несуществующей константы"""
         if isinstance(error.orig_exc, ConfigParseError):
             raise error.orig_exc from error
         raise ConfigParseError(str(error.orig_exc)) from error
